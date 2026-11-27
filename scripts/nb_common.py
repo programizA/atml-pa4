@@ -2,6 +2,18 @@
 import nbformat as nbf
 
 
+PATCH_BANKS = """# Course script fix: transformers 4.57.1 model.generate() rejects generator=, so setup_data.py --prefix-banks
+# crashes. We drop that argument and seed torch's global RNG with the SAME per-prompt seed right before generate.
+_p = f"{DATA}/scripts/setup_data.py"; _s = open(_p).read()
+if "generator=gen," in _s:
+    _s = _s.replace("generator=gen,", "").replace(
+        "            with torch.inference_mode():\\n                seq=model.generate",
+        "            torch.manual_seed(6304+10007*j+(0 if which=='teacher' else 123))\\n            with torch.inference_mode():\\n                seq=model.generate")
+    open(_p, "w").write(_s); print("patched setup_data.py prefix-bank seeding")
+assert "generator=gen" not in open(_p).read()
+"""
+
+
 def setup_cell(needs_public: bool = False, needs_banks: bool = False) -> str:
     return f'''# ===================== Setup (run once per session) =====================
 # Kaggle: Settings -> Accelerator "GPU T4 x1" (or x2), Internet ON.
@@ -27,7 +39,7 @@ lock_dst = f"{{DATA}}/data/local_source_revisions.json"
 if os.path.exists(lock_src) and not os.path.exists(lock_dst):
     shutil.copy(lock_src, lock_dst)
 {"sh(f'cd {DATA} && python scripts/setup_data.py --public')" if needs_public else "# (this notebook needs no downloaded public data)"}
-{"sh(f'cd {DATA} && python scripts/setup_data.py --prefix-banks')" if needs_banks else ""}
+{PATCH_BANKS + "sh(f'cd {DATA} && python scripts/setup_data.py --prefix-banks')" if needs_banks else ""}
 if os.path.exists(lock_dst):
     os.makedirs(f"{{WORK}}/results", exist_ok=True)
     shutil.copy(lock_dst, f"{{WORK}}/results/local_source_revisions.json")
