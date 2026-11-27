@@ -6,7 +6,7 @@ def setup_cell(needs_public: bool = False, needs_banks: bool = False) -> str:
     return f'''# ===================== Setup (run once per session) =====================
 # Kaggle: Settings -> Accelerator "GPU T4 x1" (or x2), Internet ON.
 import os, sys, subprocess, shutil, json
-CODE_REPO = "https://github.com/YOUR_GITHUB_USERNAME/atml-pa4"   # <-- edit after you push the repo
+CODE_REPO = "https://github.com/programizA/atml-pa4"   # <-- edit after you push the repo
 DATA_REPO = "https://github.com/AbDu11aHHH/atml-pa4-datasets"
 WORK = "/kaggle/working" if os.path.isdir("/kaggle/working") else os.path.abspath("../..")
 CODE, DATA = f"{{WORK}}/atml-pa4", f"{{WORK}}/atml-pa4-datasets"
