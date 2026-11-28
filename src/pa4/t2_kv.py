@@ -464,7 +464,7 @@ def validate_reference(model, tok, prep: dict, eos_ids, n_gen: int = 6) -> dict:
     out["a_full_vs_split_max_abs"] = (full - split).abs().max().item()
     out["a_argmax_equal"] = bool((full.argmax(-1) == split.argmax(-1)).all())
     # (b) + ordinary generation
-    gen_ref = model.generate(torch.tensor([ids], device=model.device), max_new_tokens=n_gen, do_sample=False,
+    gen_ref = model.generate(torch.tensor([ids], device=model.device), max_new_tokens=n_gen, do_sample=False, repetition_penalty=1.0,
                              pad_token_id=tok.eos_token_id)[0, len(ids):].tolist()
     lg = split[-1]; gen = []; step_logits = [lg]
     for i in range(n_gen):

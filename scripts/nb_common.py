@@ -2,15 +2,17 @@
 import nbformat as nbf
 
 
-PATCH_BANKS = """# Course script fix: transformers 4.57.1 model.generate() rejects generator=, so setup_data.py --prefix-banks
-# crashes. We drop that argument and seed torch's global RNG with the SAME per-prompt seed right before generate.
+PATCH_BANKS = """# Course script fixes for setup_data.py --prefix-banks: (1) transformers 4.57.1 generate() rejects generator=,
+# so we seed torch's global RNG with the SAME per-prompt seed right before generate; (2) Qwen2.5-Instruct's
+# generation_config sets repetition_penalty=1.1, which generate() applies silently, so we set it to 1.0 to get
+# the plain temperature-1, top-p-1 law the handout specifies.
 _p = f"{DATA}/scripts/setup_data.py"; _s = open(_p).read()
 if "generator=gen," in _s:
-    _s = _s.replace("generator=gen,", "").replace(
+    _s = _s.replace("generator=gen,", "repetition_penalty=1.0,").replace(
         "            with torch.inference_mode():\\n                seq=model.generate",
         "            torch.manual_seed(6304+10007*j+(0 if which=='teacher' else 123))\\n            with torch.inference_mode():\\n                seq=model.generate")
     open(_p, "w").write(_s); print("patched setup_data.py prefix-bank seeding")
-assert "generator=gen" not in open(_p).read()
+assert "generator=gen" not in open(_p).read() and "repetition_penalty=1.0" in open(_p).read()
 """
 
 

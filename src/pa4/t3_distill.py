@@ -147,7 +147,11 @@ def batch_generate(model, tok, prompts: list[list[int]], max_new: int, seed: int
         ids[j, L - len(p):] = torch.tensor(p)
         att[j, L - len(p):] = 1
     torch.manual_seed(seed)
+    # Qwen2.5-Instruct ships generation_config.json with repetition_penalty=1.1 (plus T=0.7, top-p 0.8,
+    # top-k 20). generate() applies those defaults silently unless overridden, so EVERY sampling knob is
+    # set explicitly here: plain temperature-1 sampling from the model's own distribution.
     kw = dict(do_sample=True, temperature=temperature, top_p=1.0, top_k=0) if do_sample else dict(do_sample=False)
+    kw.update(repetition_penalty=1.0, no_repeat_ngram_size=0)
     out = model.generate(input_ids=ids.to(model.device), attention_mask=att.to(model.device), max_new_tokens=max_new,
                          pad_token_id=pad, **kw)
     eos = eos_ids(tok)
